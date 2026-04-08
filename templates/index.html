@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Segmentation Dashboard</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dark-theme">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <span class="logo-icon">🧩</span>
+            <span class="logo-text">SegmentAI</span>
+        </div>
+        <nav>
+            <a href="#" class="nav-item active">🏠 Dashboard</a>
+            <a href="#predict" class="nav-item">🔮 Predict</a>
+            <a href="#clusters" class="nav-item">📊 Clusters</a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <!-- Header -->
+        <div class="header">
+            <h1>Customer Segmentation Dashboard</h1>
+            <p>Powered by K-Means Clustering</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <div class="stat-number">200</div>
+                    <div class="stat-label">Total Customers</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🧩</div>
+                <div class="stat-info">
+                    <div class="stat-number">5</div>
+                    <div class="stat-label">Customer Segments</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-info">
+                    <div class="stat-number">23%</div>
+                    <div class="stat-label">Premium Customers</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📈</div>
+                <div class="stat-info">
+                    <div class="stat-number">K-Means</div>
+                    <div class="stat-label">Algorithm Used</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prediction Form -->
+        <div class="card" id="predict">
+            <h2>🔮 Predict Customer Segment</h2>
+            <p>Enter customer data to find their segment</p>
+
+            <form method="POST" action="/">
+                {% csrf_token %}
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="annual_income">Annual Income (k$)</label>
+                        <input type="number" id="annual_income" name="annual_income"
+                               placeholder="e.g. 75" min="0" max="200" step="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="spending_score">Spending Score (1–100)</label>
+                        <input type="number" id="spending_score" name="spending_score"
+                               placeholder="e.g. 60" min="1" max="100" step="1" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-predict">Predict Segment</button>
+            </form>
+
+            {% if error %}
+            <div class="error-box">⚠️ {{ error }}</div>
+            {% endif %}
+
+            {% if result %}
+            <div class="result-card" style="border-left: 4px solid {{ result.color }};">
+                <div class="result-icon">{{ result.icon }}</div>
+                <div class="result-info">
+                    <h3>{{ result.name }}</h3>
+                    <p>{{ result.description }}</p>
+                    <div class="strategy-box">
+                        <strong>💡 Recommended Strategy:</strong>
+                        <p>{{ result.strategy }}</p>
+                    </div>
+                    <div class="result-meta">
+                        <span>Income: ${{ result.annual_income }}k</span>
+                        <span>Spending Score: {{ result.spending_score }}/100</span>
+                        <span>Cluster: #{{ result.cluster }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Cluster Overview -->
+        <div class="card" id="clusters">
+            <h2>📊 Customer Segment Overview</h2>
+            <canvas id="clusterChart" height="120"></canvas>
+        </div>
+
+    </div>
+
+    <script src="{% static 'js/charts.js' %}"></script>
+</body>
+</html>
